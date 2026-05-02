@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IssuePilot Multi-Agent Bug 工单分诊台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">IssuePilot</p>
+          <h1>Multi-Agent Bug 工单分诊台</h1>
+        </div>
+        <div class="header-badges">
+          <span class="status-pill">Issue Workflow Demo</span>
+          <span class="status-text">研发与测试团队的缺陷分诊原型</span>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="card sidebar">
+          <div class="sidebar-block">
+            <span class="section-label">演示场景</span>
+            <div class="chip-group">
+              <button class="chip active" type="button" data-sample="paymentState">支付成功但订单未更新</button>
+              <button class="chip" type="button" data-sample="rolePermission">管理员角色权限失效</button>
+              <button class="chip" type="button" data-sample="mobileFreeze">移动端提交后卡死</button>
+            </div>
+          </div>
+
+          <div class="sidebar-block">
+            <span class="section-label">运行模式</span>
+            <div class="segmented-control">
+              <button class="segment active" type="button" data-mode="standard">标准</button>
+              <button class="segment" type="button" data-mode="strict">严格</button>
+              <button class="segment" type="button" data-mode="coach">教练</button>
+            </div>
+          </div>
+
+          <div class="sidebar-block sidebar-input">
+            <div class="input-head">
+              <label class="section-label" for="documentInput">原始工单 / 沟通记录</label>
+              <div class="meta-badges">
+                <span id="sceneBadge" class="meta-badge">支付成功但订单未更新</span>
+                <span id="modeBadge" class="meta-badge subtle-badge">标准分诊</span>
+              </div>
+            </div>
+            <textarea
+              id="documentInput"
+              class="document-input"
+              placeholder="提单人 09:12：用户支付成功后订单页仍显示待支付，已经有 7 个工单反馈。&#10;工程师 09:13：收到，我先核对支付回调和订单状态日志。"
+            ></textarea>
+          </div>
+
+          <div class="sidebar-actions">
+            <button id="loadSampleButton" class="secondary-button" type="button">加载示例</button>
+            <button id="clearButton" class="secondary-button" type="button">清空</button>
+            <button id="analyzeButton" class="primary-button" type="button">运行工作流</button>
+          </div>
+        </aside>
+
+        <section class="main-panel">
+          <article class="card summary-card">
+            <div class="summary-main">
+              <div class="summary-head">
+                <span class="section-label">主分诊结论</span>
+                <p id="summaryMeta" class="summary-meta">尚未开始分诊</p>
+              </div>
+              <p id="summaryOutput" class="summary-text empty-text">
+                点击“运行工作流”后，这里会生成一段简洁的分诊结论。
+              </p>
+            </div>
+            <div class="summary-side">
+              <div id="tagCloud" class="tag-cloud">
+                <span class="tag placeholder-tag">等待标签</span>
+              </div>
+            </div>
+          </article>
+
+          <section class="score-grid">
+            <article class="stat-card">
+              <span class="stat-label">工单轮次</span>
+              <strong id="turnCount">0</strong>
+              <span id="turnMix" class="stat-foot">提单方 0 / 研发 0</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">信息完整度</span>
+              <strong id="emotionScore">0</strong>
+              <span id="emotionHint" class="stat-foot">等待分析</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">分诊得分</span>
+              <strong id="serviceScore">0</strong>
+              <span id="scoreHint" class="stat-foot">等待分析</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">严重等级</span>
+              <strong id="riskScore">0</strong>
+              <span id="riskHint" class="stat-foot">等待分析</span>
+            </article>
+          </section>
+
+          <section class="card results-card">
+            <div class="results-head">
+              <div class="tabs">
+                <button class="tab active" type="button" data-tab="overview">概览</button>
+                <button class="tab" type="button" data-tab="workflow">工作流</button>
+                <button class="tab" type="button" data-tab="report">报告</button>
+              </div>
+            </div>
+
+            <div class="tab-panels">
+              <section id="panel-overview" class="tab-panel active overview-grid">
+                <article class="panel-card">
+                  <div class="panel-head">
+                    <h2>问题分类</h2>
+                  </div>
+                  <div id="issueList" class="compact-list">
+                    <div class="empty-block">暂无分类</div>
+                  </div>
+                </article>
+
+                <article class="panel-card">
+                  <div class="panel-head">
+                    <h2>关键线索</h2>
+                  </div>
+                  <div id="riskList" class="compact-list">
+                    <div class="empty-block">暂无关键线索</div>
+                  </div>
+                </article>
+
+                <article class="panel-card">
+                  <div class="panel-head">
+                    <h2>修复建议</h2>
+                  </div>
+                  <div id="suggestionList" class="compact-list">
+                    <div class="empty-block">暂无修复建议</div>
+                  </div>
+                </article>
+
+                <article class="panel-card panel-reply">
+                  <div class="panel-head">
+                    <h2>推荐同步话术</h2>
+                    <button id="copyReplyButton" class="secondary-button tiny-button" type="button">复制</button>
+                  </div>
+                  <pre id="replyPreview" class="response-preview">等待生成推荐同步话术</pre>
+                </article>
+              </section>
+
+              <section id="panel-workflow" class="tab-panel workflow-layout">
+                <article class="panel-card workflow-card">
+                  <div class="panel-head">
+                    <h2>Agent 链路</h2>
+                  </div>
+                  <div id="agentLane" class="agent-lane">
+                    <div class="empty-block">暂无链路</div>
+                  </div>
+                </article>
+
+                <article class="panel-card trace-card">
+                  <div class="panel-head">
+                    <h2>Agent Trace</h2>
+                  </div>
+                  <div id="agentTrace" class="trace-list">
+                    <div class="empty-block">暂无运行记录</div>
+                  </div>
+                </article>
+
+                <article class="panel-card evidence-card">
+                  <div class="panel-head">
+                    <h2>证据片段</h2>
+                  </div>
+                  <div id="evidenceList" class="compact-list">
+                    <div class="empty-block">暂无证据片段</div>
+                  </div>
+                </article>
+
+                <article class="panel-card metric-card">
+                  <div class="panel-head">
+                    <h2>诊断维度评分</h2>
+                  </div>
+                  <div id="signalBoard" class="signal-board">
+                    <div class="empty-block">暂无评分</div>
+                  </div>
+                </article>
+              </section>
+
+              <section id="panel-report" class="tab-panel report-layout">
+                <article class="panel-card">
+                  <div class="panel-head">
+                    <h2>回归清单</h2>
+                  </div>
+                  <div id="escalationList" class="compact-list">
+                    <div class="empty-block">暂无回归清单</div>
+                  </div>
+                </article>
+
+                <article class="panel-card report-panel">
+                  <div class="panel-head">
+                    <h2>分诊报告</h2>
+                    <button id="copyReportButton" class="secondary-button tiny-button" type="button">复制</button>
+                  </div>
+                  <pre id="reportPreview" class="report-preview">等待生成分诊报告</pre>
+                </article>
+              </section>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

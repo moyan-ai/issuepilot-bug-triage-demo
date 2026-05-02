@@ -1,0 +1,33 @@
+IssuePilot Project Verification Report
+Project Dir: C:\Users\29494\Documents\issuepilot-bug-triage-demo
+Result: 27/27 passed
+
+[PASS] 文件存在: index.html - OK
+[PASS] 文件存在: app.js - OK
+[PASS] 文件存在: styles.css - OK
+[PASS] 文件存在: README.md - OK
+[PASS] 文件存在: .nojekyll - OK
+[PASS] 文件存在: UPLOAD_TO_GITHUB.md - OK
+[PASS] HTML 引用了样式文件 - index.html -> styles.css
+[PASS] HTML 引用了主脚本 - index.html -> app.js
+[PASS] 关键节点存在: #documentInput - 检查 DOM id documentInput
+[PASS] 关键节点存在: #turnCount - 检查 DOM id turnCount
+[PASS] 关键节点存在: #summaryOutput - 检查 DOM id summaryOutput
+[PASS] 关键节点存在: #issueList - 检查 DOM id issueList
+[PASS] 关键节点存在: #riskList - 检查 DOM id riskList
+[PASS] 关键节点存在: #suggestionList - 检查 DOM id suggestionList
+[PASS] 关键节点存在: #replyPreview - 检查 DOM id replyPreview
+[PASS] 关键节点存在: #agentTrace - 检查 DOM id agentTrace
+[PASS] 关键节点存在: #reportPreview - 检查 DOM id reportPreview
+[PASS] 样例场景和按钮映射一致 - app.js: paymentState, rolePermission, mobileFreeze | index.html: paymentState, rolePermission, mobileFreeze
+[PASS] app.js 语法检查 - vm.Script parse OK
+[PASS] 关键文案存在: 支付成功但订单未更新 - 支付成功但订单未更新
+[PASS] 关键文案存在: 管理员角色权限失效 - 管理员角色权限失效
+[PASS] 关键文案存在: 移动端提交后卡死 - 移动端提交后卡死
+[PASS] 关键文案存在: Agent Trace - Agent Trace
+[PASS] 关键文案存在: 回归清单 - 回归清单
+[PASS] 关键文案存在: 分诊报告 - 分诊报告
+[PASS] README 标题正确 - README.md 标题
+[PASS] 上传教程包含 Pages 步骤 - UPLOAD_TO_GITHUB.md
+
+All checks passed.
